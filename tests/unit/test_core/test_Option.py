@@ -311,3 +311,22 @@ def test_option_explicit_name_keeps_its_case(decl, expect):
         assert click.Option(["--x", decl]).name == decl
 
     assert decl.lower() == expect
+
+
+@pytest.mark.parametrize("envvar", [None, [], ""])
+def test_get_error_hint_auto_envvar_prefix(envvar):
+    opt = click.Option(["--port"], envvar=envvar, show_envvar=True)
+    ctx = click.Context(click.Command("cli"), auto_envvar_prefix="MYAPP")
+    assert opt.get_error_hint(ctx) == "'--port' (env var: 'MYAPP_PORT')"
+    assert opt.get_error_hint(None) == "'--port'"
+
+
+def test_get_error_hint_auto_envvar_precedence_and_disabled():
+    explicit = click.Option(["--port"], envvar="CUSTOM", show_envvar=True)
+    disabled = click.Option(["--port"], show_envvar=True, allow_from_autoenv=False)
+    hidden = click.Option(["--port"], show_envvar=False)
+    ctx = click.Context(click.Command("cli"), auto_envvar_prefix="MYAPP")
+    assert explicit.get_error_hint(ctx) == "'--port' (env var: 'CUSTOM')"
+    assert explicit.get_error_hint(None) == "'--port' (env var: 'CUSTOM')"
+    assert disabled.get_error_hint(ctx) == "'--port'"
+    assert hidden.get_error_hint(ctx) == "'--port'"

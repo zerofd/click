@@ -58,6 +58,9 @@ Unreleased
   `click.utils._get_binary_stream`, and `binary_streams`, `text_streams` and
   `get_binary_stderr` from `click._compat`. {pr}`3941`
 
+- With `show_envvar=True`, option error hints now include the environment
+  variable derived from `auto_envvar_prefix`, matching `--help`. {issue}`3914`
+
 - A parameter name that is not a valid Python identifier, or that is a Python
   keyword, is deprecated and will raise `TypeError` in a future Click release. {pr}`3866`
 - An {class}`Option` name written as a Python identifier is deprecated when it
